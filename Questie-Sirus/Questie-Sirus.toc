@@ -2,10 +2,7 @@
 ## Title: |cFF00FF00Questie|r|cFFFFD100-Sirus|r |cFF808080[by Darskiy]|r
 ## Author: Darskiy, widxwer, Questie Team
 ## Notes: A standalone Classic QuestHelper backported to 335 and adapted for WoW Sirus by Darskiy.
-## Notes-esMX: Ayundante de misión
-## Notes-esES: Ayundante de misión
-## Notes-ptBR: Ajudante de missão
-## Notes-frFR: Assistant de quête
+## Notes-ruRU: Аддон для помощи в выполнении заданий, адаптированный под WoW Sirus.
 ## Version: 9.5.1-sirus
 ## RequiredDeps:
 ## OptionalDeps: Ace3, CallbackHandler-1.0, HereBeDragons, LibDataBroker-1.1, LibDBIcon-1.0, LibSharedMedia-3.0, LibStub, LibUIDropDownMenu
