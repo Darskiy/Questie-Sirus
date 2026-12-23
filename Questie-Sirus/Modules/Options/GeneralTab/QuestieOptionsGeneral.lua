@@ -38,6 +38,7 @@ QuestieOptions.tabs.general = { ... }
 local optionsDefaults = QuestieOptionsDefaults:Load()
 
 local _GetStandardRaces
+local _GetRenegadeVisibilityModes
 local _GetAnnounceChannels
 local _IsAnnounceDisabled
 local _GetQuestSoundChoices
@@ -69,7 +70,7 @@ function QuestieOptions.tabs.general:Initialize()
                         order = 1.11,
                         name = function()
                             return Questie:Colorize("Questie-Sirus Edition", "gold") .. " (" .. QuestieLib:GetAddonVersionString() .. ")\n"
-                                .. Questie:Colorize("Maintained by Darskiy", "green") .. "\n"
+                                .. Questie:Colorize(l10n("Maintained by Darskiy"), "green") .. "\n"
                                 .. Questie:Colorize("https://github.com/Darskiy/Questie-Sirus", "gray") .. "\n"
                         end,
                     },
@@ -93,6 +94,24 @@ function QuestieOptions.tabs.general:Initialize()
                             QuestieQuest:SmoothReset()
                         end,
                     },
+                    renegadeQuestVisibility = {
+                        type = "select",
+                        order = 1.18,
+                        values = _GetRenegadeVisibilityModes,
+                        style = 'dropdown',
+                        name = function() return l10n('Renegade quest visibility'); end,
+                        desc = function() return l10n('Controls which generic faction quests are displayed when playing as a Renegade.'); end,
+                        get = function(info)
+                            return Questie.db.char.sirus_renegade_quest_visibility or "all"
+                        end,
+                        set = function(info, value)
+                            Questie.db.char.sirus_renegade_quest_visibility = value
+                            if QuestieDB.ResetRaceCache then
+                                QuestieDB.ResetRaceCache()
+                            end
+                            QuestieQuest:SmoothReset()
+                        end,
+                    },
                     enableCustomRaceOverride = {
                         type = "toggle",
                         order = 1.2,
@@ -107,9 +126,7 @@ function QuestieOptions.tabs.general:Initialize()
                         end,
                         set = function (info, value)
                             Questie.db.char.custom_race_override = value
-                            if QuestieDB.ResetRaceCache then
-                                QuestieDB.ResetRaceCache()
-                            end
+                            QuestiePlayer:RefreshRaceAndFaction()
                             QuestieQuest:SmoothReset()
                         end,
                     },
@@ -127,9 +144,7 @@ function QuestieOptions.tabs.general:Initialize()
                         get = function(info) return Questie.db.char.mapped_race; end,
                         set = function (info, value)
                             Questie.db.char.mapped_race = value
-                            if QuestieDB.ResetRaceCache then
-                                QuestieDB.ResetRaceCache()
-                            end
+                            QuestiePlayer:RefreshRaceAndFaction()
                             QuestieQuest:SmoothReset()
                         end,
                     },
@@ -852,6 +867,15 @@ _GetObjectiveProgressSoundChoicesSort = function()
         tinsert(sorting, "Short Circuit")
     end
     return sorting
+end
+
+_GetRenegadeVisibilityModes = function()
+    return {
+        ["all"] = l10n("All faction & neutral quests"),
+        ["neutral_only"] = l10n("Neutral & race quests only"),
+        ["horde"] = l10n("Horde & neutral quests"),
+        ["alliance"] = l10n("Alliance & neutral quests"),
+    }
 end
 
 _GetStandardRaces = function()

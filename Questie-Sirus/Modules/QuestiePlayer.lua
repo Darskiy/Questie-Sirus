@@ -7,6 +7,8 @@ local _QuestiePlayer = QuestiePlayer.private
 -------------------------
 ---@type ZoneDB
 local ZoneDB = QuestieLoader:ImportModule("ZoneDB")
+---@type QuestieDB
+local QuestieDB = QuestieLoader:ImportModule("QuestieDB")
 ---@type l10n
 local l10n = QuestieLoader:ImportModule("l10n")
 
@@ -55,14 +57,34 @@ local function getPlayerRaceFlag()
         return 2 ^ (playerRaceId - 1)
     end
 
-    -- Sirus custom allied races fallback based on faction
+    -- Sirus custom allied races fallback based on faction (preserve neutral/unknown without forcing Orc)
     QuestiePlayer.faction = QuestiePlayer.faction or UnitFactionGroup("player")
     if QuestiePlayer.faction == "Alliance" then
         playerRaceId = 1 -- Human (Alliance)
-    else
+    elseif QuestiePlayer.faction == "Horde" then
         playerRaceId = 2 -- Orc (Horde)
+    else
+        playerRaceId = 0
+        return 0
     end
     return 2 ^ (playerRaceId - 1)
+end
+
+--- Re-evaluates player faction and race bitmask (e.g. on UNIT_FACTION or option override change).
+---@return boolean changed True if faction or race flag changed
+function QuestiePlayer:RefreshRaceAndFaction()
+    local prevFaction = QuestiePlayer.faction
+    local prevRaceFlag = playerRaceFlag
+
+    QuestiePlayer.faction = UnitFactionGroup("player")
+    playerRaceFlag = getPlayerRaceFlag()
+    playerRaceFlagX2 = 2 * playerRaceFlag
+
+    if QuestieDB and QuestieDB.ResetRaceCache then
+        QuestieDB.ResetRaceCache()
+    end
+
+    return (QuestiePlayer.faction ~= prevFaction) or (playerRaceFlag ~= prevRaceFlag)
 end
 
 function QuestiePlayer:Initialize()
@@ -133,11 +155,25 @@ function QuestiePlayer.HasRequiredRace(requiredRaces)
 
     -- Support generic faction quests (ALL_HORDE = 690 or 178, ALL_ALLIANCE = 1101 or 77)
     QuestiePlayer.faction = QuestiePlayer.faction or UnitFactionGroup("player")
-    if (requiredRaces == 690 or requiredRaces == 178) and QuestiePlayer.faction == "Horde" then
-        return true
-    end
-    if (requiredRaces == 1101 or requiredRaces == 77) and QuestiePlayer.faction == "Alliance" then
-        return true
+    local isGenericHorde = (requiredRaces == 690 or requiredRaces == 178)
+    local isGenericAlliance = (requiredRaces == 1101 or requiredRaces == 77)
+
+    if QuestiePlayer.faction == "Renegade" then
+        local mode = (Questie.db and Questie.db.char and Questie.db.char.sirus_renegade_quest_visibility) or "all"
+        if mode == "all" and (isGenericHorde or isGenericAlliance) then
+            return true
+        elseif mode == "horde" and isGenericHorde then
+            return true
+        elseif mode == "alliance" and isGenericAlliance then
+            return true
+        end
+    else
+        if isGenericHorde and QuestiePlayer.faction == "Horde" then
+            return true
+        end
+        if isGenericAlliance and QuestiePlayer.faction == "Alliance" then
+            return true
+        end
     end
 
     -- test a bit flag: (value % (2*flag) >= flag)

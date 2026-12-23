@@ -146,6 +146,7 @@ QuestieCompat.ChrRaces = {
 	Eredar = 25,
 	DarkIronDwarf = 26,
 	Dracthyr = 27,
+	Skyborne = 28,
 	-- Displaced Blizzard NPC races (shifted to 43-52 in Sirus DBC)
 	FelOrc = 43,
 	Naga_ = 44,
@@ -424,10 +425,18 @@ end
 
 -- Returns the race of the unit.
 -- https://wowpedia.fandom.com/wiki/API_UnitRace
+-- Note: On Sirus, _G.UnitRace returns E_CHARACTER_RACES (UI enum), NOT E_CHARACTER_RACES_DBC.
+-- We translate via E_CHARACTER_RACES -> E_CHARACTER_RACES_DBC to preserve canonical DBC bitmask IDs.
 function QuestieCompat.UnitRace(unit)
-    local raceName, raceFile = UnitRace(unit)
+    local raceName, raceFile, nativeRaceId = UnitRace(unit)
     local raceId = nil
-    if raceFile then
+    if type(nativeRaceId) == "number" and nativeRaceId > 0 and E_CHARACTER_RACES and E_CHARACTER_RACES_DBC then
+        local enumKey = E_CHARACTER_RACES[nativeRaceId]
+        if enumKey and E_CHARACTER_RACES_DBC[enumKey] then
+            raceId = E_CHARACTER_RACES_DBC[enumKey]
+        end
+    end
+    if not raceId and raceFile then
         if raceFile == "Vulpera" then
             local faction = UnitFactionGroup(unit)
             if faction == "Horde" then
@@ -457,7 +466,10 @@ end
 -- https://wowpedia.fandom.com/wiki/API_UnitClass
 -- Patch 5.0.4 (2012-08-28): Added classId return value.
 function QuestieCompat.UnitClass(unit)
-    local className, classFile = UnitClass(unit)
+    local className, classFile, nativeClassId = UnitClass(unit)
+    if type(nativeClassId) == "number" and nativeClassId > 0 then
+        return className, classFile, nativeClassId
+    end
     return className, classFile, QuestieCompat.ChrClasses[classFile]
 end
 
@@ -2019,6 +2031,7 @@ function QuestieCompat:ADDON_LOADED(event, addon)
         QuestieDB.raceKeys.EREDAR = 16777216
         QuestieDB.raceKeys.DARK_IRON_DWARF = 33554432
         QuestieDB.raceKeys.DRACTHYR = 67108864
+        QuestieDB.raceKeys.SKYBORNE = 134217728
     end
 
     local mapExp = (Questie.db.profile.useWotlkMapData and QuestieCompat.WOW_PROJECT_WRATH_CLASSIC) or QuestieCompat.WOW_PROJECT_ID or QuestieCompat.WOW_PROJECT_WRATH_CLASSIC

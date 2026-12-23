@@ -80,6 +80,12 @@ function QuestieEventHandler:RegisterLateEvents()
     Questie:RegisterBucketEvent("CHAT_MSG_SKILL", 2, _EventHandler.ChatMsgSkill)
     Questie:RegisterBucketEvent("CHAT_MSG_COMBAT_FACTION_CHANGE", 2, _EventHandler.ChatMsgCompatFactionChange)
     Questie:RegisterEvent("CHAT_MSG_SYSTEM", _EventHandler.ChatMsgSystem)
+    Questie:RegisterEvent("UNIT_FACTION", _EventHandler.UnitFaction)
+    if C_FactionManager and C_FactionManager.RegisterCallback then
+        C_FactionManager.RegisterCallback(function()
+            _EventHandler:UnitFaction("player")
+        end, false, true)
+    end
 
     -- Spell objectives
     Questie:RegisterEvent("NEW_RECIPE_LEARNED", function() -- Needed for some spells that don't necessarily appear in the spellbook, but are definitely spells
@@ -327,6 +333,18 @@ function _EventHandler:MapExplorationUpdated()
         QuestieCombatQueue:Queue(function()
             QuestieTracker:Update()
         end)
+    end
+end
+
+--- Fires when a unit's faction changes (e.g. Sirus neutral starter choice, faction transfer, Renegade transition)
+---@param unitTarget string
+function _EventHandler:UnitFaction(unitTarget)
+    if unitTarget and unitTarget ~= "player" then
+        return
+    end
+    if QuestiePlayer:RefreshRaceAndFaction() then
+        Questie:Debug(Questie.DEBUG_DEVELOP, "[EVENT] UNIT_FACTION updated:", QuestiePlayer.faction, QuestiePlayer:GetRaceId())
+        QuestieQuest:SmoothReset()
     end
 end
 

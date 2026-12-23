@@ -366,6 +366,7 @@ function QuestieLib:GetRaceString(raceMask)
             l10n('Eredar'),
             l10n('Dark Iron Dwarf'),
             l10n('Dracthyr'),
+            l10n('Skyborne'),
         }
         local firstRun = true
         for k, v in pairs(raceTable) do

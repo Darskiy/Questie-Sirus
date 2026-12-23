@@ -197,6 +197,7 @@ function QuestieOptionsDefaults:Load()
             custom_race_override = false,
             mapped_race = nil,
             sirus_ignore_race_filter = false,
+            sirus_renegade_quest_visibility = "all",
         },
         global = {
             -- TBC Isle of Quel'Danas
