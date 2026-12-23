@@ -204,11 +204,11 @@ local trackerOptionsLocales = {
     ---------------------------------------------------------
     -- VoiceOver Tracker Integration
     ["Sticky VoiceOver Frame"] = {
-        ["ruRU"] = false,
+        ["ruRU"] = "Прикреплять окно VoiceOver",
         ["enUS"] = true,
     },
     ["When this is checked, the VoiceOver talking head / sound queue frame will be placed on the left or right side of the Questie Tracker depending on where the Tracker is placed on your screen."] = {
-        ["ruRU"] = false,
+        ["ruRU"] = "Если включено, окно озвучки VoiceOver будет прикрепляться к левой или правой стороне трекера Questie в зависимости от его расположения на экране.",
         ["enUS"] = true,
     },
     ---------------------------------------------------------

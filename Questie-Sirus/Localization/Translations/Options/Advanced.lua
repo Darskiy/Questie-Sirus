@@ -102,8 +102,8 @@ local advancedOptionsLocales = {
         ["ruRU"] = "БД должна обновиться для изменения языка. Нажмите 'Перезагрузка' для использования нового языка",
         ["enUS"] = true,
     },
-    ["Questie is under active development for World of Warcraft: Classic. Please check GitHub for the latest alpha builds or to report issues. Or join us on our discord! (( https://github.com/Questie/Questie/ ))"] = {
-        ["ruRU"] = "Questie находится в стадии активной разработки для World of Warcraft: Classic. Проверяйте наличие обновлений на сайте GitHub (https://github.com/Questie/Questie/) или присоединяйтесь к нашему серверу в Discord (https://discord.gg/phKnHVu)",
+    ["Questie-Sirus is adapted for WoW Sirus by Darskiy. Please report issues and submit feedback on GitHub: https://github.com/Darskiy/Questie-Sirus"] = {
+        ["ruRU"] = "Questie-Sirus адаптирован для WoW Sirus разработчиком Darskiy. Пожалуйста, сообщайте об ошибках и оставляйте отзывы на GitHub: https://github.com/Darskiy/Questie-Sirus",
         ["enUS"] = true,
     },
     ["Skip Validation"] = {
