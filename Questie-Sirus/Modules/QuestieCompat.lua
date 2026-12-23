@@ -232,7 +232,15 @@ function QuestieCompat.GetWatchFramePoint()
 end
 
 function QuestieCompat.UpdateWatchFrame()
-    if ObjectiveTracker_Update then
+    if ObjectiveTrackerFrame then
+        if ObjectiveTrackerFrame:IsShown() then
+            if QuestObjectiveTracker and QuestObjectiveTracker.MarkDirty then
+                QuestObjectiveTracker:MarkDirty()
+            elseif ObjectiveTrackerFrame.Update then
+                ObjectiveTrackerFrame:Update()
+            end
+        end
+    elseif ObjectiveTracker_Update then
         ObjectiveTracker_Update()
     elseif WatchFrame_Update then
         WatchFrame_Update()

@@ -64,13 +64,17 @@ QuestieCompat.frame = CreateFrame("Frame")
 QuestieCompat.frame:RegisterEvent("ADDON_LOADED")
 QuestieCompat.frame:RegisterEvent("PLAYER_LOGIN")
 QuestieCompat.frame:RegisterEvent("PLAYER_LOGOUT")
-QuestieCompat.frame:RegisterEvent("CHAT_MSG_ADDON")
-pcall(QuestieCompat.frame.RegisterEvent, QuestieCompat.frame, "QUEST_COMPLETED")
-if RegisterAddonMessagePrefix then
-    pcall(RegisterAddonMessagePrefix, "ASMSG_Q_C")
-end
-if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then
-    pcall(C_ChatInfo.RegisterAddonMessagePrefix, "ASMSG_Q_C")
+if RegisterCustomEvent then
+    RegisterCustomEvent(QuestieCompat.frame, "QUEST_COMPLETED")
+    RegisterCustomEvent(QuestieCompat.frame, "QUEST_COMPLETED_BUCKET_UPDATE")
+else
+    QuestieCompat.frame:RegisterEvent("CHAT_MSG_ADDON")
+    if RegisterAddonMessagePrefix then
+        pcall(RegisterAddonMessagePrefix, "ASMSG_Q_C")
+    end
+    if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then
+        pcall(C_ChatInfo.RegisterAddonMessagePrefix, "ASMSG_Q_C")
+    end
 end
 QuestieCompat.frame:SetScript("OnEvent", function(self, event, ...)
     if QuestieCompat[event] then
@@ -82,7 +86,7 @@ end)
 QuestieCompat.WOW_PROJECT_CLASSIC = 2
 QuestieCompat.WOW_PROJECT_BURNING_CRUSADE_CLASSIC = 5
 QuestieCompat.WOW_PROJECT_WRATH_CLASSIC = 11
-QuestieCompat.WOW_PROJECT_ID = tonumber(GetAddOnMetadata(QuestieCompat.addonName, "X-WOW_PROJECT_ID"))
+QuestieCompat.WOW_PROJECT_ID = tonumber(GetAddOnMetadata(QuestieCompat.addonName, "X-WOW_PROJECT_ID")) or QuestieCompat.WOW_PROJECT_WRATH_CLASSIC
 
 -- check for a specific type of group
 QuestieCompat.LE_PARTY_CATEGORY_HOME = 1 -- home-realm parties
@@ -276,14 +280,18 @@ function QuestieCompat.GetCurrentPlayerPosition()
 		SetMapToCurrentZone();
 		x, y = GetPlayerMapPosition("player");
 		if ( x <= 0 and y <= 0 ) then
-			-- attempt to zoom out once - logic copied from WorldMapZoomOutButton_OnClick()
-				if ( ZoomOut() ) then
-					-- do nothing
-				elseif ( GetCurrentMapZone() ~= WORLDMAP_WORLD_ID ) then
+			-- attempt to zoom out once - Sirus _G.ZoomOut() returns nil even on success, so verify map change
+			local prevAreaID = GetCurrentMapAreaID()
+			local prevContinent = GetCurrentMapContinent()
+			local zoomed = ZoomOut()
+			local mapChanged = zoomed or (GetCurrentMapAreaID() ~= prevAreaID) or (GetCurrentMapContinent() ~= prevContinent)
+			if not mapChanged then
+				if ( GetCurrentMapZone() ~= WORLDMAP_WORLD_ID ) then
 					SetMapZoom(GetCurrentMapContinent());
 				else
 					SetMapZoom(WORLDMAP_WORLD_ID);
 				end
+			end
 			x, y = GetPlayerMapPosition("player");
 			if ( x <= 0 and y <= 0 ) then
 				-- we are in an instance without a map or otherwise off map
@@ -547,7 +555,19 @@ end
 -- Between patches 6.2 and 7.3.2 argument was changed to take a QuestID instead of a quest log index.
 function QuestieCompat.GetQuestLink(questId)
     local questLogIndex = QuestieCompat.GetQuestLogIndexByID(questId)
-    return questLogIndex and GetQuestLink(questLogIndex)
+    if questLogIndex then
+        local link = GetQuestLink(questLogIndex)
+        if link then
+            return link
+        end
+    end
+    if GetQuestLinkByID and type(questId) == "number" then
+        local ok, link = pcall(GetQuestLinkByID, questId)
+        if ok and link then
+            return link
+        end
+    end
+    return nil
 end
 
 function QuestieCompat:GetQuestLinkString(questLevel, questName, questId)
@@ -1313,6 +1333,43 @@ local function isNamePlate(frame)
     return false
 end
 
+local function isValidNameFontString(region)
+    if not (region and region.GetObjectType and region:GetObjectType() == "FontString" and region.GetText) then
+        return false
+    end
+    local text = region:GetText()
+    if type(text) == "string" and text ~= "" then
+        -- Skip pure level strings (e.g. "80", "??") so we don't latch onto the level FontString
+        if text == "??" or string.match(text, "^%d+$") then
+            return false
+        end
+    end
+    return true
+end
+
+local function findNameFontStringInRegions(...)
+    for i = 1, select("#", ...) do
+        local region = select(i, ...)
+        if isValidNameFontString(region) then
+            return region
+        end
+    end
+    return nil
+end
+
+local function findNameFontStringInChildren(...)
+    for i = 1, select("#", ...) do
+        local child = select(i, ...)
+        if child and child.GetRegions then
+            local found = findNameFontStringInRegions(child:GetRegions())
+            if found then
+                return found
+            end
+        end
+    end
+    return nil
+end
+
 local function getNameRegion(frame)
     if not frame then return nil end
 
@@ -1337,33 +1394,25 @@ local function getNameRegion(frame)
         return frame.name
     end
 
-    -- Scan regions for a valid FontString
-    local regions = { frame:GetRegions() }
-    for i = 1, #regions do
-        local region = regions[i]
-        if region and region.GetObjectType and region:GetObjectType() == "FontString" and region.GetText then
-            return region
-        end
+    -- Fast path for stock 3.3.5a Blizzard nameplate (region 7 is nameText)
+    local stockRegion = select(7, frame:GetRegions())
+    if isValidNameFontString(stockRegion) then
+        return stockRegion
     end
 
-    -- Scan direct child frames if no FontString in direct regions
-    local children = { frame:GetChildren() }
-    for i = 1, #children do
-        local child = children[i]
-        if child and child.GetRegions then
-            local childRegions = { child:GetRegions() }
-            for j = 1, #childRegions do
-                local r = childRegions[j]
-                if r and r.GetObjectType and r:GetObjectType() == "FontString" and r.GetText then
-                    return r
-                end
-            end
-        end
+    -- Zero-allocation scan over direct regions, then direct child frames
+    local directMatch = findNameFontStringInRegions(frame:GetRegions())
+    if directMatch then
+        return directMatch
     end
 
-    local fallback = select(7, frame:GetRegions())
-    if fallback and fallback.GetText then
-        return fallback
+    local childMatch = findNameFontStringInChildren(frame:GetChildren())
+    if childMatch then
+        return childMatch
+    end
+
+    if stockRegion and stockRegion.GetText then
+        return stockRegion
     end
 
     return nil
@@ -1595,30 +1644,31 @@ local function OnSirusQuestCompleted(questId)
         pcall(_QuestEventHandler.QuestRemoved, _QuestEventHandler, numericQuestId)
     end
 
-    if Questie.started then
-        if QuestieQuest and QuestieQuest.CalculateAndDrawQuests then
-            QuestieQuest:CalculateAndDrawQuests()
-        elseif AvailableQuests and AvailableQuests.CalculateAndDrawAll then
-            AvailableQuests.CalculateAndDrawAll()
-        end
+    if Questie.started and AvailableQuests and AvailableQuests.CalculateAndDrawAll then
+        AvailableQuests.CalculateAndDrawAll()
     end
 end
 QuestieCompat.OnSirusQuestCompleted = OnSirusQuestCompleted
 
 function QuestieCompat:CHAT_MSG_ADDON(event, prefix, msg, channel, sender)
-    if event == "ASMSG_Q_C" and prefix and not msg then
-        msg = prefix
-        prefix = event
+    if prefix ~= "ASMSG_Q_C" or not msg then
+        return
     end
-    if prefix == "ASMSG_Q_C" and msg then
-        local questId = tonumber(msg) or (type(msg) == "string" and tonumber(msg:match("(%d+)")))
-        if questId then
-            OnSirusQuestCompleted(questId)
-        end
+    -- Only accept server-originated addon packets addressed from the player's own name (prevent spoofing)
+    local playerName = UnitName("player")
+    if sender and playerName and sender ~= playerName then
+        return
+    end
+    if channel and channel ~= "UNKNOWN" and channel ~= "WHISPER" then
+        return
+    end
+    local questId = tonumber(msg) or (type(msg) == "string" and tonumber(msg:match("(%d+)")))
+    if questId then
+        OnSirusQuestCompleted(questId)
     end
 end
 
-function QuestieCompat:QUEST_COMPLETED(event, questId, ...)
+function QuestieCompat:QUEST_COMPLETED(event, questId)
     if type(event) == "number" and not questId then
         questId = event
     end
@@ -1628,16 +1678,26 @@ function QuestieCompat:QUEST_COMPLETED(event, questId, ...)
     end
 end
 
+function QuestieCompat:QUEST_COMPLETED_BUCKET_UPDATE()
+    if Questie.db and Questie.db.char and Questie.db.char.complete and GetQuestsCompleted then
+        GetQuestsCompleted(Questie.db.char.complete)
+    end
+end
+
 function QuestieCompat.QuestEventHandler_RegisterEvents()
     QuestieCompat.frame:RegisterEvent("QUEST_QUERY_COMPLETE")
     QuestieCompat.frame:RegisterEvent("CHAT_MSG_SYSTEM")
-    QuestieCompat.frame:RegisterEvent("CHAT_MSG_ADDON")
-    pcall(QuestieCompat.frame.RegisterEvent, QuestieCompat.frame, "QUEST_COMPLETED")
-    if RegisterAddonMessagePrefix then
-        pcall(RegisterAddonMessagePrefix, "ASMSG_Q_C")
-    end
-    if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then
-        pcall(C_ChatInfo.RegisterAddonMessagePrefix, "ASMSG_Q_C")
+    if RegisterCustomEvent then
+        RegisterCustomEvent(QuestieCompat.frame, "QUEST_COMPLETED")
+        RegisterCustomEvent(QuestieCompat.frame, "QUEST_COMPLETED_BUCKET_UPDATE")
+    else
+        QuestieCompat.frame:RegisterEvent("CHAT_MSG_ADDON")
+        if RegisterAddonMessagePrefix then
+            pcall(RegisterAddonMessagePrefix, "ASMSG_Q_C")
+        end
+        if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then
+            pcall(C_ChatInfo.RegisterAddonMessagePrefix, "ASMSG_Q_C")
+        end
     end
 
     -- https://wowpedia.fandom.com/wiki/PLAYER_INTERACTION_MANAGER_FRAME_HIDE
@@ -1876,11 +1936,11 @@ function QuestieCompat.RegisterCorrection(dbName, corrections)
     table.insert(correctionsRegistry[dbName], corrections)
 end
 
-function QuestieCompat.LoadCorrections(_LoadCorrections, validationTables)
+function QuestieCompat.LoadCorrections(loadCorrectionsFn, validationTables)
     for dbName in pairs(correctionsRegistry) do
         local dbKeysReversed = QuestieDB[dbName:sub(1, -5).."KeysReversed"]
         for i, corrections in ipairs(correctionsRegistry[dbName]) do
-            _LoadCorrections(dbName, corrections(), dbKeysReversed, validationTables)
+            loadCorrectionsFn(dbName, corrections(), dbKeysReversed, validationTables)
         end
     end
 end
@@ -1961,10 +2021,16 @@ function QuestieCompat:ADDON_LOADED(event, addon)
         QuestieDB.raceKeys.DRACTHYR = 67108864
     end
 
-    QuestieCompat.LoadUiMapData(Questie.db.profile.useWotlkMapData and QuestieCompat.WOW_PROJECT_WRATH_CLASSIC)
+    local mapExp = (Questie.db.profile.useWotlkMapData and QuestieCompat.WOW_PROJECT_WRATH_CLASSIC) or QuestieCompat.WOW_PROJECT_ID or QuestieCompat.WOW_PROJECT_WRATH_CLASSIC
+    QuestieCompat.LoadUiMapData(mapExp)
 
     for uiMapId, data in pairs(QuestieCompat.UiMapData) do
         mapIdToUiMapId[data.mapID] = uiMapId
+        if data.mapIDAliases then
+            for i = 1, #data.mapIDAliases do
+                mapIdToUiMapId[data.mapIDAliases[i]] = uiMapId
+            end
+        end
     end
 
     for k, patterns in pairs(chatMessagePattern) do
@@ -2000,45 +2066,64 @@ function QuestieCompat:ADDON_LOADED(event, addon)
     QuestieStream._readByte = QuestieCompat._readByte
     QuestieStream.Save = QuestieCompat.Save
     ZoneDB.private.RunTests = QuestieCompat.NOOP
+    local sirusCustomZones = {
+        { areaId = 10262, uiMapId = 10009, mapId = 10009, wmaId = 945, fallback = "Tol'Garod" },
+        { areaId = 10263, uiMapId = 10009, mapId = 10009, wmaId = 994, fallback = "Tol'Garod" },
+        { areaId = 10402, uiMapId = 838,   mapId = 838,   wmaId = 954, fallback = "Tol'Garod Prison" },
+        { areaId = 10100, uiMapId = 955,   mapId = 10003, wmaId = 955, fallback = "Gilneas" },
+        { areaId = 10500, uiMapId = 10003, mapId = 10003, wmaId = 961, fallback = "Gilneas" },
+        { areaId = 10101, uiMapId = 908,   mapId = 10003, wmaId = 908, fallback = "Silverpine Forest" },
+        { areaId = 10000, uiMapId = 10000, mapId = 10000, wmaId = 897, fallback = "Lost Island" },
+        { areaId = 10050, uiMapId = 10001, mapId = 10001, wmaId = 899, fallback = "Rising Depths" },
+        { areaId = 10076, uiMapId = 10002, mapId = 10002, wmaId = 907, fallback = "Mangrove Island" },
+        { areaId = 10078, uiMapId = 10002, mapId = 10002, wmaId = 974, fallback = "Mangrove Island" },
+        { areaId = 10299, uiMapId = 10012, mapId = 10012, wmaId = 914, fallback = "Tel'Abim" },
+        { areaId = 10304, uiMapId = 10012, mapId = 10012, wmaId = 971, fallback = "Tel'Abim" },
+        { areaId = 10314, uiMapId = 10012, mapId = 10012, wmaId = 972, fallback = "Tel'Abim" },
+        { areaId = 10278, uiMapId = 10010, mapId = 10010, wmaId = 953, fallback = "Norderon" },
+        { areaId = 10499, uiMapId = 10010, mapId = 10010, wmaId = 979, fallback = "Norderon" },
+        { areaId = 10279, uiMapId = 10011, mapId = 10010, wmaId = 977, fallback = "Eldranil" },
+        { areaId = 50534, uiMapId = 10013, mapId = 10010, wmaId = 993, fallback = "Norderon Ruins" },
+        { areaId = 50424, uiMapId = 2175,  mapId = 2175,  wmaId = 983, fallback = "Exile's Reach" },
+        { areaId = 10466, uiMapId = 10004, mapId = 3,     wmaId = 963, fallback = "Andrakkis" },
+        { areaId = 16593, uiMapId = 10005, mapId = 2991,  wmaId = 996, fallback = "Zephras Isle" },
+        { areaId = 5004,  uiMapId = 10006, mapId = 723,   wmaId = 906, fallback = "Forbes Island" },
+        { areaId = 10333, uiMapId = 10006, mapId = 723,   wmaId = 918, fallback = "Forbes Island" },
+    }
     if ZoneDB and ZoneDB.private then
-        if ZoneDB.private.areaIdToUiMapId then
-            ZoneDB.private.areaIdToUiMapId[10262] = 10009
-            ZoneDB.private.areaIdToUiMapId[10402] = 838
-            ZoneDB.private.areaIdToUiMapId[10100] = 955
-            ZoneDB.private.areaIdToUiMapId[10500] = 10003
-            ZoneDB.private.areaIdToUiMapId[10101] = 908
-            ZoneDB.private.areaIdToUiMapId[10000] = 10000
-            ZoneDB.private.areaIdToUiMapId[10299] = 10012
-            ZoneDB.private.areaIdToUiMapId[10278] = 10010
-            ZoneDB.private.areaIdToUiMapId[10279] = 10010
-            ZoneDB.private.areaIdToUiMapId[50534] = 10010
-            ZoneDB.private.areaIdToUiMapId[50424] = 2175
-        end
-        if ZoneDB.private.uiMapIdToAreaId then
-            ZoneDB.private.uiMapIdToAreaId[10009] = 10262
-            ZoneDB.private.uiMapIdToAreaId[838] = 10402
-            ZoneDB.private.uiMapIdToAreaId[908] = 10101
-            ZoneDB.private.uiMapIdToAreaId[955] = 10100
-            ZoneDB.private.uiMapIdToAreaId[10003] = 10500
-            ZoneDB.private.uiMapIdToAreaId[10000] = 10000
-            ZoneDB.private.uiMapIdToAreaId[10012] = 10299
-            ZoneDB.private.uiMapIdToAreaId[10010] = 10278
-            ZoneDB.private.uiMapIdToAreaId[2175] = 50424
+        local a2u = ZoneDB.private.areaIdToUiMapId
+        local u2a = ZoneDB.private.uiMapIdToAreaId
+        for i = 1, #sirusCustomZones do
+            local z = sirusCustomZones[i]
+            if a2u then
+                a2u[z.areaId] = z.uiMapId
+            end
+            if u2a and not u2a[z.uiMapId] then
+                u2a[z.uiMapId] = z.areaId
+            end
         end
     end
     local l10nModule = QuestieLoader:ImportModule("l10n")
-    if l10nModule and l10nModule.zoneLookup and l10nModule.zoneLookup[0] then
-        l10nModule.zoneLookup[0][10100] = l10nModule.zoneLookup[0][10100] or "Gilneas"
-        l10nModule.zoneLookup[0][10500] = l10nModule.zoneLookup[0][10500] or "Gilneas"
-        l10nModule.zoneLookup[0][10101] = l10nModule.zoneLookup[0][10101] or "Silverpine Forest"
-        l10nModule.zoneLookup[0][10262] = l10nModule.zoneLookup[0][10262] or "Tol'Garod"
-        l10nModule.zoneLookup[0][10402] = l10nModule.zoneLookup[0][10402] or "Tol'Garod Prison"
-        l10nModule.zoneLookup[0][10000] = l10nModule.zoneLookup[0][10000] or "Lost Island"
-        l10nModule.zoneLookup[0][10299] = l10nModule.zoneLookup[0][10299] or "Tel'Abim"
-        l10nModule.zoneLookup[0][10278] = l10nModule.zoneLookup[0][10278] or "Norderon"
-        l10nModule.zoneLookup[0][10279] = l10nModule.zoneLookup[0][10279] or "Norderon"
-        l10nModule.zoneLookup[0][50534] = l10nModule.zoneLookup[0][50534] or "Norderon"
-        l10nModule.zoneLookup[0][50424] = l10nModule.zoneLookup[0][50424] or "Exile's Reach"
+    if l10nModule and l10nModule.zoneLookup then
+        local getAreaName = C_Map and C_Map.GetAreaNameByID
+        for i = 1, #sirusCustomZones do
+            local z = sirusCustomZones[i]
+            local mapBucket = l10nModule.zoneLookup[z.mapId]
+            if not mapBucket then
+                mapBucket = {}
+                l10nModule.zoneLookup[z.mapId] = mapBucket
+            end
+            if not mapBucket[z.areaId] then
+                local resolvedName
+                if getAreaName then
+                    local ok, name = pcall(getAreaName, z.wmaId)
+                    if ok and type(name) == "string" and name ~= "" then
+                        resolvedName = name
+                    end
+                end
+                mapBucket[z.areaId] = resolvedName or z.fallback
+            end
+        end
     end
     QuestieLib.TextWrap = QuestieCompat.TextWrap
     QuestieCoords.GetPlayerMapPosition = QuestieCompat.GetPlayerMapPosition

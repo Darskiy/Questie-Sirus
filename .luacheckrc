@@ -2912,4 +2912,28 @@ globals = {
     "teardown",
     "spy",
     "mock",
+    -----------------------------------------------------> Minimap & Sirus FrameXML globals
+    "GetMinimapShape",
+    "MinimapRadiusAPI",
+    "WorldMapFrameTitle",
+    "QuestLogScrollFrameScrollBar",
+    "RegisterCustomEvent",
+    "ObjectiveTrackerManager",
+    "QuestObjectiveTracker",
+    "C_FactionManager",
+    "E_CHARACTER_RACES",
+    "E_CHARACTER_RACES_DBC",
+    "GetQuestLinkByID",
+}
+
+files = {
+    ["Questie-Sirus/Compat/QuestReward.lua"] = {
+        ignore = {"311", "411", "412", "421"},
+    },
+    ["Questie-Sirus/Compat/QuestTag.lua"] = {
+        ignore = {"311", "411", "412", "421"},
+    },
+    ["Questie-Sirus/Compat/UiMapData.lua"] = {
+        ignore = {"311", "411", "412", "421"},
+    },
 }

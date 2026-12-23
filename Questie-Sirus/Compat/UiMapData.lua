@@ -645,7 +645,8 @@ QuestieCompat.worldMapData = {
 
 
 function QuestieCompat.LoadUiMapData(expansionLevel)
-    if (expansionLevel or QuestieCompat.WOW_PROJECT_ID) < QuestieCompat.WOW_PROJECT_BURNING_CRUSADE_CLASSIC then return end
+    local exp = (type(expansionLevel) == "number" and expansionLevel) or QuestieCompat.WOW_PROJECT_ID or QuestieCompat.WOW_PROJECT_WRATH_CLASSIC
+    if exp < QuestieCompat.WOW_PROJECT_BURNING_CRUSADE_CLASSIC then return end
 
     local UiMapData =
     {
@@ -1767,16 +1768,17 @@ function QuestieCompat.LoadUiMapData(expansionLevel)
     QuestieCompat.worldMapData[571] = { 47662.7, 31772.19, 25198.53, 11072.07 }
 end
 
--- Sirus Custom Map Bounds (WorldMapArea.dbc)
+-- Sirus Custom Map Bounds (empirically extracted from WorldMapArea.dbc; mapID = wmaId + 1, instance = MapID)
 QuestieCompat.UiMapData[10009] = {
     [1] = 2325.89,
     [2] = 1860.19,
     [3] = 3597.52,
     [4] = 3599.05,
     ["mapType"] = 3,
-    ["parentMapID"] = 0,
-    ["mapID"] = 10009,
-    ["instance"] = 0,
+    ["parentMapID"] = 947,
+    ["mapID"] = 946,
+    ["mapIDAliases"] = { 970, 995 },
+    ["instance"] = 10009,
     ["name"] = "TolGarod",
 }
 
@@ -1787,7 +1789,7 @@ QuestieCompat.UiMapData[838] = {
     [4] = 515.00,
     ["mapType"] = 4,
     ["parentMapID"] = 10009,
-    ["mapID"] = 838,
+    ["mapID"] = 955,
     ["instance"] = 838,
     ["name"] = "TolGarodJail",
 }
@@ -1798,9 +1800,9 @@ QuestieCompat.UiMapData[908] = {
     [3] = 2933.15,
     [4] = 533.30,
     ["mapType"] = 3,
-    ["parentMapID"] = 1421,
-    ["mapID"] = 908,
-    ["instance"] = 0,
+    ["parentMapID"] = 10003,
+    ["mapID"] = 909,
+    ["instance"] = 10003,
     ["name"] = "GilneasSilverpineForest",
 }
 
@@ -1811,8 +1813,8 @@ QuestieCompat.UiMapData[955] = {
     [4] = -746.62,
     ["mapType"] = 3,
     ["parentMapID"] = 10003,
-    ["mapID"] = 955,
-    ["instance"] = 0,
+    ["mapID"] = 956,
+    ["instance"] = 10003,
     ["name"] = "GilneasCity",
 }
 
@@ -1822,9 +1824,10 @@ QuestieCompat.UiMapData[10003] = {
     [3] = 4266.60,
     [4] = 533.30,
     ["mapType"] = 3,
-    ["parentMapID"] = 0,
-    ["mapID"] = 10003,
-    ["instance"] = 0,
+    ["parentMapID"] = 1415,
+    ["mapID"] = 962,
+    ["mapIDAliases"] = { 981 },
+    ["instance"] = 10003,
     ["name"] = "Gilneas",
 }
 
@@ -1834,21 +1837,49 @@ QuestieCompat.UiMapData[10000] = {
     [3] = 5866.00,
     [4] = 2399.35,
     ["mapType"] = 3,
-    ["parentMapID"] = 0,
-    ["mapID"] = 10000,
-    ["instance"] = 1,
+    ["parentMapID"] = 947,
+    ["mapID"] = 898,
+    ["mapIDAliases"] = { 966 },
+    ["instance"] = 10000,
     ["name"] = "LostIsland",
 }
 
-QuestieCompat.UiMapData[10012] = {
-    [1] = 1123.32,
-    [2] = 4266.40,
-    [3] = 2394.95,
-    [4] = 1328.35,
+QuestieCompat.UiMapData[10001] = {
+    [1] = 3999.75,
+    [2] = 2666.50,
+    [3] = 2133.20,
+    [4] = 1066.60,
     ["mapType"] = 3,
-    ["parentMapID"] = 0,
-    ["mapID"] = 10012,
-    ["instance"] = 0,
+    ["parentMapID"] = 947,
+    ["mapID"] = 900,
+    ["mapIDAliases"] = { 967 },
+    ["instance"] = 10001,
+    ["name"] = "RisingDepths",
+}
+
+QuestieCompat.UiMapData[10002] = {
+    [1] = 3999.75,
+    [2] = 2666.50,
+    [3] = 1599.90,
+    [4] = 1066.60,
+    ["mapType"] = 3,
+    ["parentMapID"] = 947,
+    ["mapID"] = 908,
+    ["mapIDAliases"] = { 968, 975 },
+    ["instance"] = 10002,
+    ["name"] = "MangroveIsland",
+}
+
+QuestieCompat.UiMapData[10012] = {
+    [1] = 5599.65,
+    [2] = 3733.10,
+    [3] = 1599.90,
+    [4] = 1066.60,
+    ["mapType"] = 3,
+    ["parentMapID"] = 947,
+    ["mapID"] = 972,
+    ["mapIDAliases"] = { 915, 969, 973 },
+    ["instance"] = 10012,
     ["name"] = "TelAbim",
 }
 
@@ -1858,10 +1889,35 @@ QuestieCompat.UiMapData[10010] = {
     [3] = 2133.20,
     [4] = 6218.28,
     ["mapType"] = 3,
-    ["parentMapID"] = 0,
-    ["mapID"] = 10010,
-    ["instance"] = 0,
+    ["parentMapID"] = 1415,
+    ["mapID"] = 954,
+    ["mapIDAliases"] = { 979, 980 },
+    ["instance"] = 10010,
     ["name"] = "Norderon",
+}
+
+QuestieCompat.UiMapData[10011] = {
+    [1] = 799.95,
+    [2] = 533.30,
+    [3] = -266.65,
+    [4] = 5066.35,
+    ["mapType"] = 3,
+    ["parentMapID"] = 10010,
+    ["mapID"] = 978,
+    ["instance"] = 10010,
+    ["name"] = "Eldranil",
+}
+
+QuestieCompat.UiMapData[10013] = {
+    [1] = 1315.00,
+    [2] = 926.00,
+    [3] = 1780.00,
+    [4] = 4368.00,
+    ["mapType"] = 3,
+    ["parentMapID"] = 10010,
+    ["mapID"] = 994,
+    ["instance"] = 10010,
+    ["name"] = "NorderonRuins",
 }
 
 QuestieCompat.UiMapData[2175] = {
@@ -1870,8 +1926,48 @@ QuestieCompat.UiMapData[2175] = {
     [3] = -518.75,
     [4] = 1433.33,
     ["mapType"] = 3,
-    ["parentMapID"] = 0,
-    ["mapID"] = 2175,
-    ["instance"] = 0,
+    ["parentMapID"] = 947,
+    ["mapID"] = 984,
+    ["mapIDAliases"] = { 992, 993 },
+    ["instance"] = 2175,
     ["name"] = "ExilesReach",
+}
+
+QuestieCompat.UiMapData[10004] = {
+    [1] = 3306.46,
+    [2] = 2243.00,
+    [3] = 1386.58,
+    [4] = 799.95,
+    ["mapType"] = 3,
+    ["parentMapID"] = 947,
+    ["mapID"] = 964,
+    ["mapIDAliases"] = { 971 },
+    ["instance"] = 3,
+    ["name"] = "Andrakkis",
+}
+
+QuestieCompat.UiMapData[10005] = {
+    [1] = 5562.50,
+    [2] = 3708.33,
+    [3] = 4231.25,
+    [4] = 4956.25,
+    ["mapType"] = 3,
+    ["parentMapID"] = 947,
+    ["mapID"] = 997,
+    ["mapIDAliases"] = { 999 },
+    ["instance"] = 2991,
+    ["name"] = "ZephrasIsle",
+}
+
+QuestieCompat.UiMapData[10006] = {
+    [1] = 733.62,
+    [2] = 491.25,
+    [3] = -3611.20,
+    [4] = 3773.10,
+    ["mapType"] = 3,
+    ["parentMapID"] = 947,
+    ["mapID"] = 907,
+    ["mapIDAliases"] = { 919, 920 },
+    ["instance"] = 723,
+    ["name"] = "ForbesIsland",
 }
