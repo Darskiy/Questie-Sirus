@@ -1705,33 +1705,32 @@ function QuestieDB.GetQuestIDFromName(name, questgiverGUID, questStarter)
         else
             return questID; -- If the questgiver is not an NPC or object, bail!
         end
-        -- iterate through every questEnds entry in our questgiver's DB, and check if each quest name matches this greeting frame entry
-        if questStarter == true then
-            if questsStarted then
-                for _, id in pairs(questsStarted) do
-                    if (name == QuestieDB.QueryQuestSingle(id, "name")) and (QuestieDB.IsDoable(id)) then
-                        -- the QuestieDB.IsDoable check is important to filter out identically named quests
-                        questID = id
-                    end
+
+        local candidateQuests = questStarter and questsStarted or questsEnded
+        if candidateQuests then
+            for _, id in pairs(candidateQuests) do
+                if (name == QuestieDB.QueryQuestSingle(id, "name")) and (QuestieDB.IsDoable(id)) and (questStarter or QuestiePlayer.currentQuestlog[id]) then
+                    questID = id
+                    break
                 end
-            elseif Questie.IsSoD == false then -- don't print these errors in SoD, as we expect missing data when new quests release; debug offers will handle these scenarios instead
-                Questie:Error("Database mismatch! No entries found that match quest name. Please report this on Github or Discord!")
-                Questie:Error("Queststarter is: " .. unit_type .. " " .. questgiverID)
-                Questie:Error("Quest name is: " .. name)
-                Questie:Error("Client info is: " .. GetBuildInfo() .. "; " .. QuestieLib:GetAddonVersionString())
             end
-        else
-            if questsEnded then
-                for _, id in pairs(questsEnded) do
-                    if (name == QuestieDB.QueryQuestSingle(id, "name")) and (QuestieDB.IsDoable(id)) and QuestiePlayer.currentQuestlog[id] then
-                        questID = id
-                    end
+        end
+
+        if questID == 0 then
+            if QuestieCompat.Is335 then
+                if questStarter then
+                    Questie:LogUncataloguedStarter(name, unit_type, questgiverID)
+                else
+                    Questie:LogUncataloguedEnder(name, unit_type, questgiverID)
                 end
-            elseif Questie.IsSoD == false then -- don't print these errors in SoD, as we expect missing data when new quests release; debug offers will handle these scenarios instead
-                Questie:Error("Database mismatch! No entries found that match quest name. Please report this on Github or Discord!")
-                Questie:Error("Questender is: " .. unit_type .. " " .. questgiverID)
-                Questie:Error("Quest name is: " .. name)
-                Questie:Error("Client info is: " .. GetBuildInfo() .. "; " .. QuestieLib:GetAddonVersionString())
+            elseif not Questie.IsSoD then
+                local roleKey = questStarter and "Queststarter is: " or "Questender is: "
+                Questie:Error(l10n("Database mismatch! No entries found that match quest name. Please report this on GitHub!"))
+                Questie:Error(l10n(roleKey) .. unit_type .. " " .. tostring(questgiverID))
+                Questie:Error(l10n("Quest name is: ") .. tostring(name))
+                Questie:Error(l10n("Client info is: ") .. GetBuildInfo() .. "; " .. QuestieLib:GetAddonVersionString())
+            else
+                Questie:Debug(Questie.DEBUG_DEVELOP, "Database mismatch! No entries found that match quest name:", unit_type, questgiverID, name)
             end
         end
     end

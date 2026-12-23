@@ -58,12 +58,12 @@ local debugMessagesLocales = {
         ["ruRU"] = "Ограничение количества значков: %s. Перерисовка!",
         ["enUS"] = true,
     },
-    ["Questie DB has updated!"] = {
-        ["ruRU"] = "База данных Questie обновляется!",
+    ["Database is updating..."] = {
+        ["ruRU"] = "Обновление базы данных...",
         ["enUS"] = true,
     },
-    ["Data is being processed, this may take a few moments and cause some lag..."] = {
-        ["ruRU"] = "Данные обрабатываются, это может занять некоторое время и стать причиной зависаний...",
+    ["Data processing may cause temporary stuttering."] = {
+        ["ruRU"] = "Во время обработки данных возможны кратковременные микрофризы.",
         ["enUS"] = true,
     },
     ["Updating NPCs"] = {
@@ -91,7 +91,7 @@ local debugMessagesLocales = {
         ["enUS"] = true,
     },
     ["Initializing townfolks"] = {
-        ["ruRU"] = "Инициализация полезных объектов и NPC (ремонт, почтовый ящик и т.п.)",
+        ["ruRU"] = "Инициализация полезных объектов и NPC",
         ["enUS"] = true,
     },
     ["Optimizing waypoints"] = {
@@ -102,8 +102,8 @@ local debugMessagesLocales = {
         ["ruRU"] = "Обновление предметов",
         ["enUS"] = true,
     },
-    ["Questie DB update complete!"] = {
-        ["ruRU"] = "Обновление базы данных Questie завершено!",
+    ["Database update complete!"] = {
+        ["ruRU"] = "Обновление базы данных успешно завершено!",
         ["enUS"] = true,
     },
     ["%s for %s!"] = {
@@ -126,8 +126,8 @@ local debugMessagesLocales = {
         ["ruRU"] = "Ошибка во время инициализации!",
         ["enUS"] = true,
     },
-    ["The quest %s is missing from Questie's database. Please report this on GitHub or Discord!"] = {
-        ["ruRU"] = "Задание %s отсутствует в БД Questie. Пожалуйста, сообщите нам об этом на GitHub или в Discord!",
+    ["The quest %s is missing from Questie's database. Please report this on GitHub!"] = {
+        ["ruRU"] = "Задание %s отсутствует в БД Questie. Пожалуйста, сообщите нам об этом на GitHub!",
         ["enUS"] = true,
     },
     ["Coordinates addon is enabled and will cause buggy behavior. Disabling global map and mini map coordinates. These can be re-enabled in settings"] = {
@@ -181,6 +181,38 @@ local debugMessagesLocales = {
     },
     ["The NPC you just targeted is missing from the Questie database."] = {
         ["ruRU"] = "NPC, которого вы только что взяли в цель, отсутствует в БД Questie",
+        ["enUS"] = true,
+    },
+    ["Database mismatch! No entries found that match quest name. Please report this on GitHub!"] = {
+        ["ruRU"] = "Несоответствие БД! Запись задания не найдена по имени. Пожалуйста, сообщите об этом на GitHub!",
+        ["enUS"] = true,
+    },
+    ["Queststarter is: "] = {
+        ["ruRU"] = "Задание дает: ",
+        ["enUS"] = true,
+    },
+    ["Questender is: "] = {
+        ["ruRU"] = "Задание завершает: ",
+        ["enUS"] = true,
+    },
+    ["Quest name is: "] = {
+        ["ruRU"] = "Название задания: ",
+        ["enUS"] = true,
+    },
+    ["Client info is: "] = {
+        ["ruRU"] = "Информация клиента: ",
+        ["enUS"] = true,
+    },
+    ['Uncatalogued quest: "%s" (%s)'] = {
+        ["ruRU"] = 'Некаталогизированное задание: "%s" (%s)',
+        ["enUS"] = true,
+    },
+    ['Uncatalogued quest ender: "%s" (%s)'] = {
+        ["ruRU"] = 'Некаталогизированное завершение задания: "%s" (%s)',
+        ["enUS"] = true,
+    },
+    ["[Migration] Settings reset to default. Journey history has been preserved."] = {
+        ["ruRU"] = "Настройки сброшены по умолчанию. История Путешествия сохранена.",
         ["enUS"] = true,
     },
     -- End Debug Offers
