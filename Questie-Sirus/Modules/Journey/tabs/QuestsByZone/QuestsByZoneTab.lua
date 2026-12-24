@@ -65,6 +65,7 @@ _CreateContinentDropdown = function()
     dropdown:SetText(l10n('Select Your Continent'))
     dropdown:SetCallback("OnValueChanged", _HandleContinentSelection)
 
+    local currentZoneId = QuestiePlayer:GetCurrentZoneId()
     local currentContinentId = QuestiePlayer:GetCurrentContinentId()
 
     -- This mapping translates the actual continent ID to the keys of l10n.continentLookup
@@ -76,6 +77,8 @@ _CreateContinentDropdown = function()
         selectedContinentId = 3
     elseif currentContinentId == 571 then -- Northrend
         selectedContinentId = 4
+    elseif currentZoneId and l10n.zoneCategoryLookup and l10n.zoneCategoryLookup[10] and l10n.zoneCategoryLookup[10][currentZoneId] then -- Sirus custom zones
+        selectedContinentId = 10
     elseif l10n.zoneLookup[currentContinentId] then -- Dungeon
         selectedContinentId = 5
     end

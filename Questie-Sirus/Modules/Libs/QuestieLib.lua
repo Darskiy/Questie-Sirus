@@ -335,6 +335,8 @@ function QuestieLib:GetRaceString(raceMask)
         return l10n("Alliance")
     elseif raceMask == QuestieDB.raceKeys.ALL_HORDE then
         return l10n("Horde")
+    elseif raceMask == QuestieDB.raceKeys.SIRUS_RENEGADE then
+        return l10n("Renegade")
     else
         local raceString = ""
         local raceTable = QuestieLib:UnpackBinary(raceMask)

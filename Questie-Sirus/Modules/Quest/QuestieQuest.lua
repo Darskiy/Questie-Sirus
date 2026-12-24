@@ -726,7 +726,8 @@ end
 local function _AddSourceItemObjective(quest)
     if quest.sourceItemId then
         -- Save the itemObjective table from the quests objectives table
-        local objectives = QuestieDB.QueryQuestSingle(quest.Id, "objectives")[3]
+        local questObjectives = QuestieDB.QueryQuestSingle(quest.Id, "objectives")
+        local objectives = questObjectives and questObjectives[3]
 
         -- Look for an itemObjective Id that matches sourceItemId - if found exit
         if objectives then
@@ -767,7 +768,8 @@ end
 -- This checks and manually adds quest item tooltips for SpellItems
 local function _AddSpellItemObjective(quest)
     if quest.SpellItemId then
-        local spellobjectives = QuestieDB.QueryQuestSingle(quest.Id, "objectives")[6]
+        local questObjectives = QuestieDB.QueryQuestSingle(quest.Id, "objectives")
+        local spellobjectives = questObjectives and questObjectives[6]
 
         if spellobjectives then
             local depthIndex = 1 -- TODO: What is better for this?
@@ -793,7 +795,8 @@ local function _AddRequiredSourceItemObjective(quest)
     if quest.requiredSourceItems then
         for index, requiredSourceItemId in pairs(quest.requiredSourceItems) do
             -- Save the itemObjective table from the quests objectives table
-            local objectives = QuestieDB.QueryQuestSingle(quest.Id, "objectives")[3]
+            local questObjectives = QuestieDB.QueryQuestSingle(quest.Id, "objectives")
+            local objectives = questObjectives and questObjectives[3]
 
             -- Look for an itemObjective Id that matches a requiredSourceItem Id - if found exit
             if objectives then
@@ -1008,7 +1011,18 @@ function QuestieQuest:AddFinisher(quest)
 
             for finisherZone, spawns in pairs(finisher.spawns or {}) do
                 if (finisherZone ~= nil and spawns ~= nil) then
+                    local addedFinisherCoords = {}
                     for _, coords in ipairs(spawns) do
+                        local isDuplicate = false
+                        if coords[1] ~= -1 and coords[2] ~= -1 then
+                            for _, prevCoords in ipairs(addedFinisherCoords) do
+                                if QuestieLib.GetSpawnDistance(prevCoords, coords) < 3 then
+                                    isDuplicate = true
+                                    break
+                                end
+                            end
+                        end
+                        if not isDuplicate then
                         local data = {
                             Id = questId,
                             Icon = Questie.ICON_TYPE_COMPLETE,
@@ -1045,10 +1059,12 @@ function QuestieQuest:AddFinisher(quest)
 
                             Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest] Adding world icon as finisher:", finisherZone, x, y)
                             finisherIcons[finisherZone] = QuestieMap:DrawWorldIcon(data, finisherZone, x, y)
+                            tinsert(addedFinisherCoords, coords)
 
                             if not finisherLocs[finisherZone] then
                                 finisherLocs[finisherZone] = { x, y }
                             end
+                        end
                         end
                     end
                 end
@@ -1479,7 +1495,7 @@ function QuestieQuest:PopulateQuestLogInfo(quest)
                     Type = "event",
                     Id = 0,
                     Text = objective.text,
-                    Coordinates = nil,
+                    Coordinates = {},
                 }
             end
 

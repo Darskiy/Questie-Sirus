@@ -310,9 +310,22 @@ function QuestieDB:Initialize()
     Questiedbcharhidden = Questie.db.char.hidden
 end
 
+local playerFaction = UnitFactionGroup("player")
+local factionReactions = {
+    A = (playerFaction == "Alliance") or nil,
+    H = (playerFaction == "Horde") or nil,
+    AH = true,
+}
+
 function QuestieDB.ResetRaceCache()
+    playerFaction = UnitFactionGroup("player")
+    factionReactions.A = (playerFaction == "Alliance") or nil
+    factionReactions.H = (playerFaction == "Horde") or nil
     if checkRace then
         wipe(checkRace)
+    end
+    if _QuestieDB.npcCache then
+        wipe(_QuestieDB.npcCache)
     end
 end
 
@@ -1319,7 +1332,7 @@ function QuestieDB.GetQuest(questId) -- /dump QuestieDB.GetQuest(867)
             if itemId then
                 -- Make sure requiredSourceItems aren't already an objective
                 local itemObjPresent = false
-                if objectives[3] then
+                if objectives and objectives[3] then
                     for _, itemObjective in pairs(objectives[3]) do
                         if itemObjective then
                             if itemId == itemObjective[1] then
@@ -1425,12 +1438,7 @@ function QuestieDB:GetCreatureLevels(quest)
     return creatureLevels
 end
 
-local playerFaction = UnitFactionGroup("player")
-local factionReactions = {
-    A = (playerFaction == "Alliance") or nil,
-    H = (playerFaction == "Horde") or nil,
-    AH = true,
-}
+-- factionReactions is maintained alongside QuestieDB.ResetRaceCache() above.
 --
 --
 --function __TEST()

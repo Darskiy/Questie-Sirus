@@ -170,7 +170,9 @@ end
 event = function(eventId, objective)
     local spawns = objective.Coordinates
     if (not spawns) then
-        Questie:Error("Missing event data for Objective:", objective.Description, "id:", eventId)
+        if eventId and eventId ~= 0 then
+            Questie:Error("Missing event data for Objective:", objective.Description, "id:", eventId)
+        end
         spawns = {}
     end
 

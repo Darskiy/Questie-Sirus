@@ -57,7 +57,7 @@ QuestieDB.questCompilerTypes = {
     ['finishedBy'] = "questgivers", -- table
     ['requiredLevel'] = "u8", -- int
     ['questLevel'] = "s16", -- int
-    ['requiredRaces'] = "u32", -- bitmask (up to 2^26 for Sirus allied races)
+    ['requiredRaces'] = "u32", -- bitmask (up to 2^27 for Sirus races + 2^30 for Renegade)
     ['requiredClasses'] = "u16", -- bitmask
     ['objectivesText'] = "u8u16stringarray", -- table: {string,...}, Description of the quest. Auto-complete if nil.
     ['triggerEnd'] = "trigger", -- table: {text, {[zoneID] = {coordPair,...},...}}
@@ -68,7 +68,7 @@ QuestieDB.questCompilerTypes = {
     ['childQuests'] = "u8u24array", -- table: {quest(int)}
     ['inGroupWith'] = "u8u24array", -- table: {quest(int)}
     ['exclusiveTo'] = "u8u24array", -- table: {quest(int)}
-    ['zoneOrSort'] = "s16", -- int, >0: AreaTable.dbc ID; <0: QuestSort.dbc ID
+    ['zoneOrSort'] = "s24", -- int, >0: AreaTable.dbc ID (supports Sirus >32767); <0: QuestSort.dbc ID
     ['requiredSkill'] = "u12pair", -- table: {skill(int), value(int)}
     ['requiredMinRep'] = "s24pair", -- table: {faction(int), value(int)}
     ['requiredMaxRep'] = "s24pair", -- table: {faction(int), value(int)}

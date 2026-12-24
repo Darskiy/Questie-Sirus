@@ -33,6 +33,7 @@ local playerClassFlagX2 = 1 -- dummy default value to always return class not ma
 
 -- Optimizations
 local math_max = math.max;
+local bitband = bit.band;
 
 QuestiePlayer.numberOfGroupMembers = 0
 
@@ -153,26 +154,42 @@ function QuestiePlayer.HasRequiredRace(requiredRaces)
         return true
     end
 
-    -- Support generic faction quests (ALL_HORDE = 690 or 178, ALL_ALLIANCE = 1101 or 77)
+    -- Support generic faction quests (ALL_HORDE = 690 or 178, ALL_ALLIANCE = 1101 or 77),
+    -- Sirus extended faction masks (which include neutral-DBC choice races like Dracthyr/Skyborne),
+    -- and Sirus Renegade-only quests.
     QuestiePlayer.faction = QuestiePlayer.faction or UnitFactionGroup("player")
+    if requiredRaces == 1073741824 then
+        return QuestiePlayer.faction == "Renegade"
+    end
     local isGenericHorde = (requiredRaces == 690 or requiredRaces == 178)
     local isGenericAlliance = (requiredRaces == 1101 or requiredRaces == 77)
+    local isFactionHorde = isGenericHorde or (bitband(requiredRaces, 690) == 690 and bitband(requiredRaces, 1101) == 0)
+    local isFactionAlliance = isGenericAlliance or (bitband(requiredRaces, 1101) == 1101 and bitband(requiredRaces, 690) == 0)
 
     if QuestiePlayer.faction == "Renegade" then
         local mode = (Questie.db and Questie.db.char and Questie.db.char.sirus_renegade_quest_visibility) or "all"
-        if mode == "all" and (isGenericHorde or isGenericAlliance) then
+        if mode == "all" and (isFactionHorde or isFactionAlliance) then
             return true
-        elseif mode == "horde" and isGenericHorde then
+        elseif mode == "horde" and isFactionHorde then
             return true
-        elseif mode == "alliance" and isGenericAlliance then
+        elseif mode == "alliance" and isFactionAlliance then
             return true
         end
     else
-        if isGenericHorde and QuestiePlayer.faction == "Horde" then
-            return true
-        end
-        if isGenericAlliance and QuestiePlayer.faction == "Alliance" then
-            return true
+        if isFactionHorde then
+            if QuestiePlayer.faction ~= "Horde" then
+                return false
+            end
+            if isGenericHorde or playerRaceId == 27 or playerRaceId == 28 or playerRaceId == 13 then
+                return true
+            end
+        elseif isFactionAlliance then
+            if QuestiePlayer.faction ~= "Alliance" then
+                return false
+            end
+            if isGenericAlliance or playerRaceId == 27 or playerRaceId == 28 or playerRaceId == 13 then
+                return true
+            end
         end
     end
 

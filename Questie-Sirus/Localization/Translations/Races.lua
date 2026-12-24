@@ -118,6 +118,10 @@ local raceLocales = {
         ["ruRU"] = "Шен'дорай",
         ["enUS"] = true,
     },
+    ["Renegade"] = {
+        ["ruRU"] = "Ренегат",
+        ["enUS"] = true,
+    },
     ["Night Elf"] = {
         ["ruRU"] = "Ночной эльф",
         ["enUS"] = true,
