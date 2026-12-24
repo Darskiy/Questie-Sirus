@@ -2009,8 +2009,8 @@ function QuestieCompat:ADDON_LOADED(event, addon)
         Questie.db.global.sirusDataVersion = currentSirusVersion
     end
 
-    -- Invalidate compiled database binary cache if engine schema changed (e.g. requiredRaces u16 -> u32)
-    local SIRUS_SCHEMA_VERSION = 2
+    -- Invalidate compiled database binary cache if engine schema changed (e.g. requiredRaces u16->u32, zoneOrSort s16->s24)
+    local SIRUS_SCHEMA_VERSION = 3
     if Questie.db and Questie.db.global and Questie.db.global.sirusSchemaVersion ~= SIRUS_SCHEMA_VERSION then
         Questie.db.global.dbIsCompiled = false
         Questie.db.global.sirusSchemaVersion = SIRUS_SCHEMA_VERSION
@@ -2026,12 +2026,15 @@ function QuestieCompat:ADDON_LOADED(event, addon)
         QuestieDB.raceKeys.VOID_ELF = 131072
         QuestieDB.raceKeys.VULPERA_ALLIANCE = 262144
         QuestieDB.raceKeys.VULPERA_HORDE = 524288
+        QuestieDB.raceKeys.VULPERA_NEUTRAL = 1048576
+        QuestieDB.raceKeys.PANDAREN_NEUTRAL = 2097152
         QuestieDB.raceKeys.ZANDALARI_TROLL = 4194304
         QuestieDB.raceKeys.LIGHTFORGED_DRAENEI = 8388608
         QuestieDB.raceKeys.EREDAR = 16777216
         QuestieDB.raceKeys.DARK_IRON_DWARF = 33554432
         QuestieDB.raceKeys.DRACTHYR = 67108864
         QuestieDB.raceKeys.SKYBORNE = 134217728
+        QuestieDB.raceKeys.SIRUS_RENEGADE = 1073741824
     end
 
     local mapExp = (Questie.db.profile.useWotlkMapData and QuestieCompat.WOW_PROJECT_WRATH_CLASSIC) or QuestieCompat.WOW_PROJECT_ID or QuestieCompat.WOW_PROJECT_WRATH_CLASSIC
@@ -2101,7 +2104,11 @@ function QuestieCompat:ADDON_LOADED(event, addon)
         { areaId = 10466, uiMapId = 10004, mapId = 3,     wmaId = 963, fallback = "Andrakkis" },
         { areaId = 16593, uiMapId = 10005, mapId = 2991,  wmaId = 996, fallback = "Zephras Isle" },
         { areaId = 5004,  uiMapId = 10006, mapId = 723,   wmaId = 906, fallback = "Forbes Island" },
-        { areaId = 10333, uiMapId = 10006, mapId = 723,   wmaId = 918, fallback = "Forbes Island" },
+        { areaId = 10333, uiMapId = 10007, mapId = 723,   wmaId = 918, fallback = "Weather Island" },
+        { areaId = 10379, uiMapId = 827,   mapId = 827,   wmaId = 941, fallback = "Shargel" },
+        { areaId = 5005,  uiMapId = 826,   mapId = 826,   wmaId = 913, fallback = "Waking Nightmare" },
+        { areaId = 5684,  uiMapId = 734,   mapId = 734,   wmaId = 924, fallback = "Bronze Sanctuary" },
+        { areaId = 10507, uiMapId = 10038, mapId = 10038, wmaId = 982, fallback = "Rison's Coliseum" },
     }
     if ZoneDB and ZoneDB.private then
         local a2u = ZoneDB.private.areaIdToUiMapId

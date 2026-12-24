@@ -1967,7 +1967,67 @@ QuestieCompat.UiMapData[10006] = {
     ["mapType"] = 3,
     ["parentMapID"] = 947,
     ["mapID"] = 907,
-    ["mapIDAliases"] = { 919, 920 },
+    ["mapIDAliases"] = { 920 },
     ["instance"] = 723,
     ["name"] = "ForbesIsland",
+}
+
+QuestieCompat.UiMapData[10007] = {
+    [1] = 1364.88,
+    [2] = 911.06,
+    [3] = -2901.52,
+    [4] = 2844.27,
+    ["mapType"] = 3,
+    ["parentMapID"] = 947,
+    ["mapID"] = 919,
+    ["instance"] = 723,
+    ["name"] = "WeatherIsland",
+}
+
+QuestieCompat.UiMapData[827] = {
+    [1] = 2079.08,
+    [2] = 1384.87,
+    [3] = 1064.13,
+    [4] = 857.50,
+    ["mapType"] = 3,
+    ["parentMapID"] = 947,
+    ["mapID"] = 942,
+    ["instance"] = 827,
+    ["name"] = "TwistingNether",
+}
+
+QuestieCompat.UiMapData[826] = {
+    [1] = 470.03,
+    [2] = 470.08,
+    [3] = -4281.99,
+    [4] = -2626.00,
+    ["mapType"] = 3,
+    ["parentMapID"] = 947,
+    ["mapID"] = 914,
+    ["instance"] = 826,
+    ["name"] = "Zort",
+}
+
+QuestieCompat.UiMapData[734] = {
+    [1] = 2399.85,
+    [2] = 1599.90,
+    [3] = -266.65,
+    [4] = 5866.30,
+    ["mapType"] = 3,
+    ["parentMapID"] = 947,
+    ["mapID"] = 925,
+    ["instance"] = 734,
+    ["name"] = "BronzeSanctuary",
+}
+
+QuestieCompat.UiMapData[10038] = {
+    [1] = 617.00,
+    [2] = 413.00,
+    [3] = 753.00,
+    [4] = 590.00,
+    ["mapType"] = 3,
+    ["parentMapID"] = 947,
+    ["mapID"] = 983,
+    ["instance"] = 10038,
+    ["name"] = "VentureBayArena",
 }
