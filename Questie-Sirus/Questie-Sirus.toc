@@ -96,6 +96,9 @@ Localization\lookups\Wotlk\lookupNpcs\lookupNpcs.xml
 Localization\lookups\Wotlk\lookupObjects\lookupObjects.xml
 Localization\lookups\Wotlk\lookupQuests\lookupQuests.xml
 
+# Sirus Custom Content & Localization
+Compat\Sirus\Sirus.xml
+
 # Libs
 Modules\Libs\QuestieLib.lua
 Modules\Libs\QuestieSerializer.lua
